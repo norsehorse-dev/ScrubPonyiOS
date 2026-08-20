@@ -1,0 +1,1 @@
+Remove GPS from JPEG & HEIC

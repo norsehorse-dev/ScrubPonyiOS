@@ -1,0 +1,1 @@
+Quita GPS, fechas e información del dispositivo de tus fotos, en tu propio dispositivo. No se sube nada. JPEG, PNG, WebP y HEIC.

@@ -1,0 +1,1 @@
+exif,location,privacy,scrub,clean,anonymize,png,webp,geotag,camera,timestamp,offline

@@ -1,0 +1,9 @@
+ScrubPony retire les métadonnées cachées de vos photos sans toucher à l'image elle-même.
+
+Les téléphones inscrivent beaucoup de choses dans chaque photo : coordonnées GPS, date et heure exactes, modèle d'appareil et de téléphone, et petites miniatures intégrées. ScrubPony les retire et écrit une nouvelle copie propre. Les données de l'image sont copiées octet par octet, la photo est donc identique à l'œil.
+
+Compatible avec JPEG, PNG, WebP et HEIC, y compris les HEIC que les appareils photo de l'iPhone enregistrent par défaut. Choisissez une photo ou un lot entier.
+
+Tout se passe sur votre appareil. Rien n'est envoyé et aucune connexion n'est nécessaire. Choisir et nettoyer des photos ne demande aucune autorisation ; enregistrer une copie propre dans Photos utilise une autorisation d'ajout seulement la première fois, et ScrubPony ne lit jamais votre photothèque existante. Vos fichiers originaux ne sont jamais modifiés. Chaque nettoyage crée une nouvelle copie que vous pouvez enregistrer dans Photos, dans n'importe quel dossier de Fichiers, ou partager directement vers une autre app. Vous pouvez aussi partager des photos vers ScrubPony depuis le menu de partage de n'importe quelle app.
+
+Le traitement des métadonnées est le même cœur C que le ScrubPony de bureau, compilé dans l'app. Il est open source sous la licence Apache 2.0.

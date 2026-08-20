@@ -1,0 +1,1 @@
+Remove GPS, timestamps and device info from your photos, right on your device. Nothing is uploaded. JPEG, PNG, WebP and HEIC.

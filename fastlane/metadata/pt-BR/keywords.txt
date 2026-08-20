@@ -1,0 +1,1 @@
+exif,localizacao,privacidade,limpar,anonimizar,png,webp,geotag,camera,data,offline

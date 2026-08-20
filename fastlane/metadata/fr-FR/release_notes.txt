@@ -1,0 +1,1 @@
+Première version. Retire le GPS et les métadonnées des JPEG, PNG, WebP et HEIC, entièrement sur votre appareil. Partagez des photos depuis d'autres apps et enregistrez des copies propres dans Photos ou Fichiers. Traduit en anglais, allemand, espagnol, français, japonais et portugais du Brésil.

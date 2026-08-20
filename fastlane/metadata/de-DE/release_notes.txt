@@ -1,0 +1,1 @@
+Erste Version. Entfernt GPS und Metadaten aus JPEG, PNG, WebP und HEIC – komplett auf deinem Gerät. Fotos aus anderen Apps teilen und saubere Kopien in Fotos oder Dateien speichern. Lokalisiert in Englisch, Deutsch, Spanisch, Französisch, Japanisch und brasilianischem Portugiesisch.

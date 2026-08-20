@@ -1,0 +1,22 @@
+scheme("ScrubPonySnapshots")
+
+devices([
+  "iPhone 17 Pro Max",
+  "iPad Pro 13-inch (M5)",
+])
+
+languages([
+  "en-US",
+  "de-DE",
+  "es-ES",
+  "fr-FR",
+  "ja",
+  "pt-BR",
+])
+
+# Launch arguments are set per-launch inside the test (it relaunches with
+# different args for the onboarding/results pass vs. the settings pass).
+
+output_directory("./fastlane/screenshots")
+clear_previous_screenshots(true)
+override_status_bar(true)

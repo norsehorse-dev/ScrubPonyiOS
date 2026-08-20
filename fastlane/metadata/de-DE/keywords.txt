@@ -1,0 +1,1 @@
+exif,standort,datenschutz,scrubben,anonymisieren,png,webp,geodaten,kamera,zeitstempel,offline

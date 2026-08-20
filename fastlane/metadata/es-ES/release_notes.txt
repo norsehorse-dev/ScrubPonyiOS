@@ -1,0 +1,1 @@
+Primera versión. Elimina el GPS y los metadatos de JPEG, PNG, WebP y HEIC, totalmente en tu dispositivo. Comparte fotos desde otras apps y guarda copias limpias en Fotos o Archivos. Disponible en inglés, alemán, español, francés, japonés y portugués de Brasil.

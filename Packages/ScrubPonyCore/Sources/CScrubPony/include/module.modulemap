@@ -1,0 +1,4 @@
+module CScrubPony {
+    header "sp_scrub.h"
+    export *
+}

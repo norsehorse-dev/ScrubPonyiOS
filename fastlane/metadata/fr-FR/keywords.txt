@@ -1,0 +1,1 @@
+exif,localisation,confidentialite,nettoyer,anonymiser,png,webp,appareil,horodatage,hors-ligne
