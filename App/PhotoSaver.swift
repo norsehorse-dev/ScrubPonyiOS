@@ -33,7 +33,11 @@ enum PhotoSaver {
             do {
                 try await PHPhotoLibrary.shared().performChanges {
                     let request = PHAssetCreationRequest.forAsset()
-                    request.addResource(with: .photo, fileURL: url, options: nil)
+                    // The clean copy already carries the name it should keep
+                    // (see OutputNaming); record it as the asset's file name.
+                    let options = PHAssetResourceCreationOptions()
+                    options.originalFilename = url.lastPathComponent
+                    request.addResource(with: .photo, fileURL: url, options: options)
                 }
                 saved += 1
             } catch {

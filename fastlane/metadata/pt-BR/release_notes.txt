@@ -1,1 +1,1 @@
-Primeira versão. Remove GPS e metadados de JPEG, PNG, WebP e HEIC, totalmente no seu aparelho. Compartilhe fotos de outros apps e salve cópias limpas em Fotos ou Arquivos. Disponível em inglês, alemão, espanhol, francês, japonês e português do Brasil.
+Chinês simplificado e russo adicionados. As cópias salvas e compartilhadas agora mantêm o nome de arquivo da própria foto, sem o sufixo -scrubbed, e as fotos escolhidas na fototeca não são mais renomeadas para Photo 1, Photo 2. Se o nome do arquivo traz uma data ou um carimbo de hora, a cópia recebe um nome IMG_ simples.

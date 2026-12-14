@@ -52,6 +52,6 @@ The `.env`, the `.p8`, and `metadata/review_information/` are gitignored.
   first if stuck failed-processing assets exist).
 - `nuke_screenshots` — delete every screenshot the ASC UI won't.
 - `build` — signed App Store `.ipa` into `build/`.
-- `release [submit:true]` — build + upload binary/metadata/screenshots.
+- `release [submit:true]` — build + upload the binary with What's New and promotional text only; releases automatically once approved.
 
 App bundle id: `com.norsehorse.scrubpony`.

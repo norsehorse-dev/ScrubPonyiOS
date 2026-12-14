@@ -106,6 +106,7 @@ struct ScrubView: View {
             PhotosPicker(
                 selection: $photoItems,
                 matching: .images,
+                preferredItemEncoding: .current,
                 photoLibrary: .shared()
             ) {
                 primaryLabel(L.choosePhotos)
@@ -320,9 +321,12 @@ struct ScrubView: View {
 
     // MARK: - Loading picked photos
 
-    /// PhotosPicker hands back opaque items; copy each into a temp file so the
-    /// engine has a real path, then scrub. The core detects the format from the
-    /// bytes, so the temp file's extension only affects the output's name.
+    /// PhotosPicker hands back opaque items; get each one as a file so the
+    /// engine has a real path and the photo's own name (IMG_1234.HEIC) comes
+    /// with it, then scrub. This needs no library access. When the picker gives
+    /// no real name, the item gets a camera-style IMG_#### name. The core
+    /// detects the format from the bytes, so the extension here only affects
+    /// the name.
     @MainActor
     private func loadAndScrub(_ items: [PhotosPickerItem]) async {
         isLoadingPicks = true
@@ -333,11 +337,16 @@ struct ScrubView: View {
 
         var inputs: [ScrubInput] = []
         let tempDir = FileManager.default.temporaryDirectory
-        for (index, item) in items.enumerated() {
-            guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
+        for item in items {
             let ext = item.supportedContentTypes.first?.preferredFilenameExtension ?? "jpg"
-            let name = "Photo \(index + 1).\(ext)"
-            let url = tempDir.appendingPathComponent("\(UUID().uuidString)-\(name)")
+            if let picked = try? await item.loadTransferable(type: PickedPhotoFile.self) {
+                let name = OutputNaming.shownName(picked.name, fallbackExt: ext)
+                inputs.append(ScrubInput(url: picked.url, displayName: name))
+                continue
+            }
+            guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
+            let name = OutputNaming.neutralName(ext: ext)
+            let url = tempDir.appendingPathComponent(UUID().uuidString)
             do {
                 try data.write(to: url)
                 inputs.append(ScrubInput(url: url, displayName: name))
@@ -347,6 +356,23 @@ struct ScrubView: View {
         }
         if !inputs.isEmpty {
             model.scrub(inputs, options: settings.scrubOptions)
+        }
+    }
+}
+
+/// A picked photo received as a file, so the name the library hands over comes
+/// with the bytes. The file is copied out because the one the system provides
+/// is removed as soon as the transfer closure returns.
+private struct PickedPhotoFile: Transferable {
+    let url: URL
+    let name: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .image) { received in
+            let dest = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString)
+            try FileManager.default.copyItem(at: received.file, to: dest)
+            return PickedPhotoFile(url: dest, name: received.file.lastPathComponent)
         }
     }
 }

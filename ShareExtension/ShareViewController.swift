@@ -80,15 +80,18 @@ final class ShareViewController: UIViewController {
         return inputs
     }
 
-    /// Copies the provider's file out of its transient location into our temp
-    /// dir, so the URL stays valid while we scrub.
+    /// Copies the provider's file out of its transient location into a folder
+    /// of its own in our temp dir, so the URL stays valid while we scrub and
+    /// the file keeps the name it was shared with.
     private func copyOut(_ provider: NSItemProvider, type: String) async -> URL? {
         await withCheckedContinuation { continuation in
             provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
                 guard let url else { continuation.resume(returning: nil); return }
-                let dest = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("\(UUID().uuidString)-\(url.lastPathComponent)")
+                let dir = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("ShareInput-\(UUID().uuidString)", isDirectory: true)
+                let dest = dir.appendingPathComponent(url.lastPathComponent)
                 do {
+                    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
                     try FileManager.default.copyItem(at: url, to: dest)
                     continuation.resume(returning: dest)
                 } catch {

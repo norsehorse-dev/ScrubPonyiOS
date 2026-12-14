@@ -47,18 +47,32 @@ platform :ios do
     capture_screenshots
   end
 
-  desc "Build and upload the binary, metadata and screenshots to App Store Connect (no TestFlight). Does NOT submit by default -- run with submit:true when ready."
+  desc "Update release: build and upload the binary plus What's New and promotional text only (no other listing text, no screenshots). Releases automatically once approved. Does NOT submit by default -- run with submit:true when ready."
   lane :release do |options|
     asc_api_key
     build
+    # An update only sends release notes and promotional text, so copy just
+    # those two files per locale into a scratch metadata folder for deliver.
+    update_meta = File.expand_path("../build/update_metadata")
+    FileUtils.rm_rf(update_meta)
+    Dir.glob(File.expand_path("metadata/*/")).each do |locale_dir|
+      locale = File.basename(locale_dir)
+      next if locale == "review_information"
+      %w[release_notes.txt promotional_text.txt].each do |name|
+        src = File.join(locale_dir, name)
+        next unless File.exist?(src)
+        FileUtils.mkdir_p(File.join(update_meta, locale))
+        FileUtils.cp(src, File.join(update_meta, locale, name))
+      end
+    end
     deliver(
       ipa: "build/ScrubPony.ipa",
+      metadata_path: update_meta,
       submit_for_review: options[:submit] == true,
-      automatic_release: false,
+      automatic_release: true,
       force: true,
       skip_binary_upload: false,
-      skip_screenshots: false,
-      overwrite_screenshots: true,
+      skip_screenshots: true,
       run_precheck_before_submit: false,
       precheck_include_in_app_purchases: false
     )

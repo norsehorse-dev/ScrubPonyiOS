@@ -24,6 +24,8 @@ struct SettingsView: View {
         case "fr": return "Français"
         case "ja": return "日本語"
         case "pt-BR": return "Português (Brasil)"
+        case "ru": return "Русский"
+        case "zh-Hans": return "简体中文"
         default: return localization.language ?? L.languageSystem
         }
     }

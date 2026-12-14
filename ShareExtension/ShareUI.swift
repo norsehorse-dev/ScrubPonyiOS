@@ -133,7 +133,9 @@ enum SharePhotoSaver {
         for url in urls {
             do {
                 try await PHPhotoLibrary.shared().performChanges {
-                    PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: url, options: nil)
+                    let options = PHAssetResourceCreationOptions()
+                    options.originalFilename = url.lastPathComponent
+                    PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: url, options: options)
                 }
                 saved += 1
             } catch {

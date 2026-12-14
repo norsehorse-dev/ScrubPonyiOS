@@ -43,6 +43,7 @@ final class ScrubEngineTests: XCTestCase {
             XCTAssertEqual(r.format, c.format, "\(c.file): format")
             let out = try XCTUnwrap(r.outputURL, "\(c.file): no output")
             XCTAssertEqual(out.pathExtension, c.ext, "\(c.file): output extension")
+            XCTAssertEqual(out.lastPathComponent, c.file, "\(c.file): output keeps the original name")
             XCTAssertTrue(FileManager.default.fileExists(atPath: out.path))
             XCTAssertGreaterThan(r.bytesRemoved, 0, "\(c.file): expected bytes removed")
         }
@@ -115,6 +116,29 @@ final class ScrubEngineTests: XCTestCase {
         XCTAssertEqual(summary.failed, 0)
         XCTAssertEqual(summary.withGPS, 2)
         XCTAssertGreaterThan(summary.bytesRemoved, 0)
+    }
+
+    // Two inputs with the same name both get a copy under that name.
+
+    func testSameNameTwiceDoesNotCollide() throws {
+        let a = engine.scrubOne(ScrubInput(url: try fixture("phone_gps.jpg")))
+        let b = engine.scrubOne(ScrubInput(url: try fixture("phone_gps.jpg")))
+        let outA = try XCTUnwrap(a.outputURL)
+        let outB = try XCTUnwrap(b.outputURL)
+        XCTAssertEqual(outA.lastPathComponent, "phone_gps.jpg")
+        XCTAssertEqual(outB.lastPathComponent, "phone_gps.jpg")
+        XCTAssertNotEqual(outA, outB)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: outA.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: outB.path))
+    }
+
+    // A dated name is replaced with a neutral camera-style one.
+
+    func testDatedNameIsNotKept() throws {
+        let r = engine.scrubOne(ScrubInput(url: try fixture("phone_gps.jpg"),
+                                           displayName: "IMG_20261107_231000.jpg"))
+        let out = try XCTUnwrap(r.outputURL)
+        XCTAssertNotNil(out.lastPathComponent.range(of: #"^IMG_\d{4}\.jpg$"#, options: .regularExpression))
     }
 
     // clearWorkingFiles empties the staging and output directories.

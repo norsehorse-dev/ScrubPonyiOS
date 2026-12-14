@@ -65,8 +65,9 @@ public struct ScrubInput: Sendable {
     /// - Parameters:
     ///   - url: a readable file URL (a PhotosPicker temp copy, a fileImporter
     ///     security-scoped URL, or a Share Extension item URL).
-    ///   - displayName: the name to show and to base the output name on. If
-    ///     nil, the URL's last path component is used.
+    ///   - displayName: the name to show, and the original name the clean
+    ///     copy's name is taken from (see `OutputNaming`). If nil, the URL's
+    ///     last path component is used.
     public init(url: URL, displayName: String? = nil) {
         self.url = url
         self.displayName = displayName ?? url.lastPathComponent
@@ -130,7 +131,7 @@ public final class ScrubEngine: @unchecked Sendable {
     /// Scrub a single file. Never throws; every failure mode is reported as an
     /// outcome, matching Android.
     public func scrubOne(_ input: ScrubInput, options: ScrubOptions = .default) -> ScrubItemResult {
-        let displayName = input.displayName.isEmpty ? "image-\(UUID().uuidString).jpg" : input.displayName
+        let displayName = input.displayName.isEmpty ? OutputNaming.neutralName(ext: "jpg") : input.displayName
 
         // Some sources (fileImporter, share items) hand back security-scoped
         // URLs; others (PhotosPicker temp copies) don't. Requesting access is
@@ -140,8 +141,7 @@ public final class ScrubEngine: @unchecked Sendable {
 
         // Stage the input into a real file we own. copyItem streams, so a large
         // photo never has to sit in memory.
-        let safeName = displayName.replacingOccurrences(of: "/", with: "_")
-        let stagedInput = inputDir.appendingPathComponent("\(UUID().uuidString)-\(safeName)")
+        let stagedInput = inputDir.appendingPathComponent(UUID().uuidString)
         do {
             if fileManager.fileExists(atPath: stagedInput.path) {
                 try fileManager.removeItem(at: stagedInput)
@@ -155,21 +155,27 @@ public final class ScrubEngine: @unchecked Sendable {
         }
         defer { try? fileManager.removeItem(at: stagedInput) }
 
-        let baseName: String = {
-            let stem = (displayName as NSString).deletingPathExtension
-            return stem.isEmpty ? "photo" : stem
-        }()
-        let suffix = String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(8))
-        // The extension is a guess until the core has looked at the bytes; it's
-        // renamed below once the real format is known, rather than trusting the
+        // Every item writes into its own folder under outputs/, so two inputs
+        // with the same name never collide and the copy can carry a plain name
+        // with no suffix. The name is only chosen once the core has looked at
+        // the bytes and reported the real format, rather than trusting the
         // input's claimed extension.
-        let guessOutput = outputDir.appendingPathComponent("\(baseName)-scrubbed-\(suffix).jpg")
+        let itemDir = outputDir.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do {
+            try fileManager.createDirectory(at: itemDir, withIntermediateDirectories: true)
+        } catch {
+            return ScrubItemResult(displayName: displayName, outcome: .failed,
+                                   message: error.localizedDescription, outputURL: nil,
+                                   bytesRemoved: 0, hadGPS: false, orientationKept: false,
+                                   format: nil)
+        }
+        let guessOutput = itemDir.appendingPathComponent("output")
 
         let result: ScrubResult
         do {
             result = try Scrubber.scrub(input: stagedInput, output: guessOutput, options: options)
         } catch {
-            try? fileManager.removeItem(at: guessOutput)
+            try? fileManager.removeItem(at: itemDir)
             return ScrubItemResult(displayName: displayName, outcome: .failed,
                                    message: error.localizedDescription, outputURL: nil,
                                    bytesRemoved: 0, hadGPS: false, orientationKept: false,
@@ -177,31 +183,30 @@ public final class ScrubEngine: @unchecked Sendable {
         }
 
         guard result.status == .ok else {
-            try? fileManager.removeItem(at: guessOutput)
+            try? fileManager.removeItem(at: itemDir)
             return failureResult(displayName: displayName, status: result.status, format: result.format)
         }
 
-        // Rename the output to the format the core actually wrote. A PNG named
-        // ".jpg" would decode fine, but the mismatch confuses a gallery app or a
-        // person double-checking the file later.
-        let ext: String?
+        // Give the copy its name (see OutputNaming): the original name, or a
+        // neutral camera-style one when the original carries a date or is not a
+        // real name. The extension follows the format the core actually wrote,
+        // so a PNG that arrived named ".jpg" leaves as ".png".
+        let ext: String
         let unit: String
         switch result.format {
         case .png:  ext = "png";  unit = "chunk"
         case .webp: ext = "webp"; unit = "chunk"
         case .heic: ext = "heic"; unit = "item"
-        case .jpeg: ext = nil;    unit = "segment"
+        case .jpeg: ext = "jpg";  unit = "segment"
         }
         var finalURL = guessOutput
-        if let ext {
-            let renamed = outputDir.appendingPathComponent("\(baseName)-scrubbed-\(suffix).\(ext)")
-            try? fileManager.removeItem(at: renamed)
-            do {
-                try fileManager.moveItem(at: guessOutput, to: renamed)
-                finalURL = renamed
-            } catch {
-                finalURL = guessOutput // keep the .jpg-named file rather than lose it
-            }
+        let named = itemDir.appendingPathComponent(
+            OutputNaming.outputName(original: input.displayName, formatExt: ext))
+        do {
+            try fileManager.moveItem(at: guessOutput, to: named)
+            finalURL = named
+        } catch {
+            finalURL = guessOutput // keep the unnamed file rather than lose it
         }
 
         let removed = max(result.inputSize - result.outputSize, 0)

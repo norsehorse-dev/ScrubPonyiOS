@@ -23,7 +23,9 @@ final class LocalizationManager: ObservableObject {
         LanguageOption(code: "es", name: "Español"),
         LanguageOption(code: "fr", name: "Français"),
         LanguageOption(code: "ja", name: "日本語"),
-        LanguageOption(code: "pt-BR", name: "Português (Brasil)")
+        LanguageOption(code: "pt-BR", name: "Português (Brasil)"),
+        LanguageOption(code: "ru", name: "Русский"),
+        LanguageOption(code: "zh-Hans", name: "简体中文")
     ]
 
     /// The selected language code, or `nil` to follow the system.
