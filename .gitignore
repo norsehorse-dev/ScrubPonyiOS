@@ -43,3 +43,6 @@ fastlane/AuthKey_*.p8
 # Ruby / bundler
 vendor/bundle/
 .bundle/
+
+# Python bytecode from the screenshot tools
+__pycache__/
