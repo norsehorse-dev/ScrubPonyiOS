@@ -18,6 +18,14 @@ def asc_api_key
   )
 end
 
+# The App Store version these lanes edit: MARKETING_VERSION in project.yml.
+def marketing_version
+  # Lane bodies run with cwd = fastlane/, so look one level up as well.
+  path = ["project.yml", "../project.yml"].find { |candidate| File.exist?(candidate) }
+  version = path && File.read(path)[/MARKETING_VERSION: "?([\d.]+)"?/, 1]
+  version || UI.user_error!("No MARKETING_VERSION found in project.yml")
+end
+
 platform :ios do
   desc "Generate the Xcode project (xcodegen) -- run whenever project.yml or a source file list changes"
   lane :generate do
@@ -41,10 +49,25 @@ platform :ios do
     )
   end
 
-  desc "Capture the App Store screenshot matrix (2 devices x 6 languages x 4 screens)"
-  lane :screenshots do
-    generate
-    capture_screenshots
+  desc "Capture raw iPhone and iPad screenshots on the simulator, then frame them. langs:\"ru zh-Hans\" limits the languages."
+  lane :screenshots do |options|
+    sh("cd .. && tools/appstore-screenshots.sh #{options[:langs]}")
+    sh("cd .. && ${PYTHON:-$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 )} tools/frame-screenshots.py")
+  end
+
+  desc "Capture the iPhone Duo outer display (restarts the Duo simulator so it is folded). The inner set is scripts/duo_inner_screenshots.sh"
+  lane :duo do |options|
+    sh("cd .. && tools/appstore-screenshots.sh --duo-outer #{options[:langs]}")
+  end
+
+  desc "Re-frame the raw captures under build/screenshots into fastlane/screenshots (no simulator needed)"
+  lane :frame do
+    sh("cd .. && ${PYTHON:-$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 )} tools/frame-screenshots.py")
+  end
+
+  desc "Render the Header and Search Results assets into fastlane/creative, with a contact sheet"
+  lane :creative do
+    sh("cd .. && ${PYTHON:-$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3 )} tools/creative_assets.py")
   end
 
   desc "Update release: build and upload the binary plus What's New and promotional text only (no other listing text, no screenshots). Releases automatically once approved. Does NOT submit by default -- run with submit:true when ready."
@@ -82,6 +105,7 @@ platform :ios do
   lane :upload_metadata do
     asc_api_key
     deliver(
+      app_version: marketing_version,
       skip_binary_upload: true,
       skip_screenshots: true,
       skip_metadata: false,
@@ -91,10 +115,11 @@ platform :ios do
     )
   end
 
-  desc "Upload only the screenshots (plain overwrite) -- the first-upload path. No binary, no metadata."
+  desc "Upload only the framed screenshots in fastlane/screenshots (plain overwrite). No binary, no metadata."
   lane :upload_screenshots do
     asc_api_key
     deliver(
+      app_version: marketing_version,
       skip_binary_upload: true,
       skip_metadata: true,
       skip_screenshots: false,

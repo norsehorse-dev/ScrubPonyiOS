@@ -1,57 +1,112 @@
-# App Store metadata & fastlane
+fastlane documentation
+----
 
-App Store Connect listing text for `fastlane deliver`, localized in all six
-languages the app ships: `en-US`, `de-DE`, `es-ES`, `fr-FR`, `ja`, `pt-BR`.
+# Installation
 
-Each `metadata/<locale>/` has `name`, `subtitle`, `keywords`, `description`,
-`promotional_text`, `release_notes`, `support_url`, `marketing_url`. App-level
-files at `metadata/` root: `copyright`, `primary_category`.
+Make sure you have the latest version of the Xcode command line tools installed:
 
-Optimized per the metadata rules: `name` and `subtitle` carry distinct search
-terms (name leads with the action, subtitle names formats), `keywords` are single
-words that don't repeat name/subtitle words, and technical tokens (EXIF, GPS,
-JPEG, HEIC, PNG, WebP) are left untranslated. All fields are within the App Store
-limits (name 30, subtitle 30, keywords 100, promo 170).
-
-## Uploading
-
-The shared NorseHorse App Store Connect API key is already wired: `.env` at the
-repo root holds `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_KEY_FILEPATH`, and the key
-is at `fastlane/AuthKey_C56M689AC5.p8`. The signing team (`4AVJZV35G8`) is set in
-`project.yml` and the `Appfile`. All of these are gitignored.
-
-Push the localized text for every locale — no binary, no screenshots:
-
-```
-bundle exec fastlane ios upload_metadata
+```sh
+xcode-select --install
 ```
 
-`fix_screenshots` syncs the screenshot set the same way.
+For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
 
-The `.env`, the `.p8`, and `metadata/review_information/` are gitignored.
+# Available Actions
 
-## Before submitting
+## iOS
 
-- **Fill `metadata/review_information/phone_number.txt`** with a real number (it
-  ships a placeholder). This directory exists so a first-ever `deliver` creates
-  the App Review record instead of crashing on "No data".
-- **Privacy policy URL** (App Store Connect, app-level, not a metadata file):
-  https://scrubpony.app/privacy.php
-- **Screenshots**: run `fastlane ios screenshots` (2 devices × 6 languages ×
-  4 screens), then `upload_screenshots`.
-- **Binary**: `bundle exec fastlane ios release` builds and uploads (signing team
-  and API key are already configured); add `submit:true` to also submit for
-  review. Export compliance is pre-answered via `ITSAppUsesNonExemptEncryption: NO`.
+### ios generate
 
-## Lanes
+```sh
+[bundle exec] fastlane ios generate
+```
 
-- `generate` — run `xcodegen generate`.
-- `screenshots` — capture the 2×6×4 matrix.
-- `upload_metadata` — localized text only, all six locales.
-- `fix_screenshots` — checksum-sync the screenshots (run `nuke_screenshots`
-  first if stuck failed-processing assets exist).
-- `nuke_screenshots` — delete every screenshot the ASC UI won't.
-- `build` — signed App Store `.ipa` into `build/`.
-- `release [submit:true]` — build + upload the binary with What's New and promotional text only; releases automatically once approved.
+Generate the Xcode project (xcodegen) -- run whenever project.yml or a source file list changes
 
-App bundle id: `com.norsehorse.scrubpony`.
+### ios build
+
+```sh
+[bundle exec] fastlane ios build
+```
+
+Archive and export a release .ipa (automatic signing, solo team)
+
+### ios screenshots
+
+```sh
+[bundle exec] fastlane ios screenshots
+```
+
+Capture raw iPhone and iPad screenshots on the simulator, then frame them. langs:"ru zh-Hans" limits the languages.
+
+### ios duo
+
+```sh
+[bundle exec] fastlane ios duo
+```
+
+Capture the iPhone Duo outer display (restarts the Duo simulator so it is folded). The inner set is scripts/duo_inner_screenshots.sh
+
+### ios frame
+
+```sh
+[bundle exec] fastlane ios frame
+```
+
+Re-frame the raw captures under build/screenshots into fastlane/screenshots (no simulator needed)
+
+### ios creative
+
+```sh
+[bundle exec] fastlane ios creative
+```
+
+Render the Header and Search Results assets into fastlane/creative, with a contact sheet
+
+### ios release
+
+```sh
+[bundle exec] fastlane ios release
+```
+
+Update release: build and upload the binary plus What's New and promotional text only (no other listing text, no screenshots). Releases automatically once approved. Does NOT submit by default -- run with submit:true when ready.
+
+### ios upload_metadata
+
+```sh
+[bundle exec] fastlane ios upload_metadata
+```
+
+Upload localized App Store text only -- name, subtitle, keywords, description, promo, release notes. No binary, no screenshots.
+
+### ios upload_screenshots
+
+```sh
+[bundle exec] fastlane ios upload_screenshots
+```
+
+Upload only the framed screenshots in fastlane/screenshots (plain overwrite). No binary, no metadata.
+
+### ios nuke_screenshots
+
+```sh
+[bundle exec] fastlane ios nuke_screenshots
+```
+
+Delete EVERY screenshot from the editable App Store version, all locales -- clears stuck/duplicated assets the ASC UI can't remove
+
+### ios fix_screenshots
+
+```sh
+[bundle exec] fastlane ios fix_screenshots
+```
+
+Repair the screenshot set: make ASC exactly match fastlane/screenshots. Touches neither metadata nor the binary.
+
+----
+
+This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
+
+More information about _fastlane_ can be found on [fastlane.tools](https://fastlane.tools).
+
+The documentation of _fastlane_ can be found on [docs.fastlane.tools](https://docs.fastlane.tools).

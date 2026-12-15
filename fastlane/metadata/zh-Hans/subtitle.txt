@@ -1,0 +1,1 @@
+移除 JPEG 与 HEIC 中的 GPS

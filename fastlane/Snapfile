@@ -17,6 +17,9 @@ languages([
 # Launch arguments are set per-launch inside the test (it relaunches with
 # different args for the onboarding/results pass vs. the settings pass).
 
-output_directory("./fastlane/screenshots")
+# Not fastlane/screenshots: that folder now holds the framed images deliver uploads, and
+# clear_previous_screenshots would wipe them. The store set is captured by
+# tools/appstore-screenshots.sh; this UI-test path is kept for checking the screens by hand.
+output_directory("./build/snapshot")
 clear_previous_screenshots(true)
 override_status_bar(true)

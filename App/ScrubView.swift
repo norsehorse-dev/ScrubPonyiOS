@@ -75,6 +75,10 @@ struct ScrubView: View {
     // MARK: - Idle
 
     private var idleView: some View {
+        FitsOrScrolls { idleContent }
+    }
+
+    private var idleContent: some View {
         VStack(spacing: 0) {
             Spacer().frame(height: 8)
             wordmark
@@ -280,6 +284,10 @@ struct ScrubView: View {
         Text(text)
             .font(.headline)
             .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 52)
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.line, lineWidth: 1))
     }

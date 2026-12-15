@@ -26,7 +26,60 @@ struct OnboardingView: View {
 
     // MARK: - Stage 1: choose your language
 
+    /// Continue stays pinned at the bottom. Above it, with enough height the
+    /// list scrolls inside a centred layout; with less (a phone on its side)
+    /// the whole upper part scrolls and the list is laid out in full, so there
+    /// is never a scroll view inside a scroll view.
     private var languageStage: some View {
+        VStack(spacing: 0) {
+            ViewThatFits(in: .vertical) {
+                languageContent(listScrolls: true).frame(minHeight: 400)
+                ScrollView { languageContent(listScrolls: false) }
+            }
+
+            Button {
+                withAnimation { stage = .tour }
+            } label: {
+                Text(L.onboardContinue)
+                    .font(.headline)
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: 14))
+            }
+            .accessibilityIdentifier("onboardingContinueButton")
+            .padding(.top, 16)
+        }
+        .padding(24)
+    }
+
+    private var languageList: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(LocalizationManager.options.enumerated()), id: \.element.id) { index, option in
+                if index > 0 {
+                    Rectangle().fill(Palette.line).frame(height: 1)
+                }
+                Button {
+                    localization.set(option.code)
+                } label: {
+                    HStack {
+                        Text(option.code == nil ? L.languageSystem : option.name)
+                            .foregroundStyle(Palette.ink)
+                        Spacer()
+                        if option.code == localization.language {
+                            Image(systemName: "checkmark").foregroundStyle(Palette.accent)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 16)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .background(Palette.panel, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func languageContent(listScrolls: Bool) -> some View {
         VStack(spacing: 0) {
             Spacer()
             ZStack {
@@ -39,49 +92,16 @@ struct OnboardingView: View {
                 .multilineTextAlignment(.center)
                 .padding(.top, 28)
 
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(Array(LocalizationManager.options.enumerated()), id: \.element.id) { index, option in
-                        if index > 0 {
-                            Rectangle().fill(Palette.line).frame(height: 1)
-                        }
-                        Button {
-                            localization.set(option.code)
-                        } label: {
-                            HStack {
-                                Text(option.code == nil ? L.languageSystem : option.name)
-                                    .foregroundStyle(Palette.ink)
-                                Spacer()
-                                if option.code == localization.language {
-                                    Image(systemName: "checkmark").foregroundStyle(Palette.accent)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                            .padding(.vertical, 14)
-                            .padding(.horizontal, 16)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .background(Palette.panel, in: RoundedRectangle(cornerRadius: 14))
+            if listScrolls {
+                ScrollView { languageList }
+                    .padding(.top, 24)
+                    .frame(maxHeight: 360)
+            } else {
+                languageList.padding(.top, 24)
             }
-            .padding(.top, 24)
-            .frame(maxHeight: 360)
 
             Spacer()
-
-            Button {
-                withAnimation { stage = .tour }
-            } label: {
-                Text(L.onboardContinue)
-                    .font(.headline)
-                    .foregroundStyle(Palette.onAccent)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: 14))
-            }
-            .accessibilityIdentifier("onboardingContinueButton")
         }
-        .padding(24)
     }
 
     // MARK: - Stage 2: the tour
@@ -147,6 +167,10 @@ struct OnboardingView: View {
     }
 
     private func pageContent(_ p: Page) -> some View {
+        FitsOrScrolls { pageLayout(p) }
+    }
+
+    private func pageLayout(_ p: Page) -> some View {
         VStack(spacing: 0) {
             Spacer()
             ZStack {
